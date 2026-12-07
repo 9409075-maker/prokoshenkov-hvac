@@ -701,11 +701,11 @@ var I18N = {"ru":{"meta.title":"Прокошенков Дмитрий — про
     };
     if(isEmail(data.contact)){payload.email=data.contact;payload.replyto=data.contact;}
     else{payload.phone=data.contact;}
+    var redirectUrl=(el.namedItem('redirect')&&el.namedItem('redirect').value)||'thanks.html';
     fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)})
-    .then(function(r){return r.json().then(function(j){return {status:r.status,j:j};});})
-    .then(function(res){
-      if(res.status===200&&res.j.success){setStatus('ok',t('form.ok'));form.reset();}
-      else{throw new Error(res.j.message||'Error');}
+    .then(function(r){
+      if(r.status===200){setStatus('ok',t('form.ok'));form.reset();window.location.href=redirectUrl;return;}
+      return r.json().then(function(j){throw new Error((j&&j.message)||'Error');});
     })
     .catch(function(){
       setStatus('info',t('form.fallback').replace('{link}',esc(mailtoFallback(data))));
